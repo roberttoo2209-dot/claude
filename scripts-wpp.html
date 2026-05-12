@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scripts – Desafio Secar em 20 Dias</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #f0f2f5;
+      color: #1a1a1a;
+      padding: 16px;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 1.3rem;
+      color: #1a5c38;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      text-align: center;
+      font-size: 0.85rem;
+      color: #555;
+      margin-bottom: 20px;
+    }
+
+    /* Version tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .tab-btn {
+      flex-shrink: 0;
+      padding: 8px 16px;
+      border: 2px solid #1a5c38;
+      background: white;
+      color: #1a5c38;
+      border-radius: 20px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+      background: #1a5c38;
+      color: white;
+    }
+
+    /* Version panel */
+    .version-panel { display: none; }
+    .version-panel.active { display: block; }
+
+    /* Phase header */
+    .phase-header {
+      background: #1a5c38;
+      color: white;
+      padding: 8px 14px;
+      border-radius: 8px 8px 0 0;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-top: 16px;
+    }
+
+    /* Message card */
+    .msg-card {
+      background: white;
+      border: 1px solid #dde3e8;
+      border-top: none;
+      padding: 14px;
+      position: relative;
+    }
+
+    .msg-card:last-of-type {
+      border-radius: 0 0 8px 8px;
+      margin-bottom: 4px;
+    }
+
+    .msg-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #888;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 8px;
+    }
+
+    .msg-text {
+      font-size: 0.93rem;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      color: #222;
+    }
+
+    .msg-text .placeholder {
+      background: #fff3cd;
+      border-radius: 3px;
+      padding: 0 3px;
+      font-style: italic;
+      color: #7a5a00;
+    }
+
+    .msg-text .instruction {
+      display: block;
+      font-size: 0.8rem;
+      color: #888;
+      font-style: italic;
+      margin-top: 6px;
+    }
+
+    /* Copy button */
+    .copy-btn {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #25d366;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 7px 14px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .copy-btn:hover { background: #1ebe5d; }
+    .copy-btn.copied { background: #128c4a; }
+
+    .copy-btn svg {
+      width: 14px;
+      height: 14px;
+      fill: white;
+      flex-shrink: 0;
+    }
+
+    /* Objection cards */
+    .objection-block {
+      background: white;
+      border: 1px solid #dde3e8;
+      border-top: none;
+      padding: 14px;
+    }
+
+    .objection-block:last-of-type {
+      border-radius: 0 0 8px 8px;
+      margin-bottom: 4px;
+    }
+
+    .objection-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #c0392b;
+      margin-bottom: 6px;
+    }
+
+    /* Instructions table */
+    .instructions-section {
+      background: white;
+      border-radius: 8px;
+      padding: 16px;
+      margin-top: 24px;
+      border: 1px solid #dde3e8;
+    }
+
+    .instructions-section h3 {
+      color: #1a5c38;
+      font-size: 0.95rem;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+
+    .instructions-table { width: 100%; border-collapse: collapse; }
+    .instructions-table td {
+      padding: 8px 10px;
+      font-size: 0.83rem;
+      border-bottom: 1px solid #eee;
+      vertical-align: top;
+    }
+
+    .instructions-table td:first-child {
+      font-weight: 700;
+      color: #1a5c38;
+      width: 38%;
+    }
+
+    /* Audio script box */
+    .audio-box {
+      background: #f8f9fa;
+      border-left: 4px solid #1a5c38;
+      padding: 12px;
+      font-style: italic;
+      font-size: 0.9rem;
+      line-height: 1.65;
+      white-space: pre-wrap;
+    }
+
+    .divider {
+      border: none;
+      border-top: 1px solid #eee;
+      margin: 10px 0;
+    }
+  </style>
+</head>
+<body>
+
+<h1>Scripts · Desafio Secar em 20 Dias</h1>
+<p class="subtitle">Prospecção Ativa WhatsApp · 3 Versões · Guilherme</p>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="showVersion('v1')">V1 — A Pesquisa</button>
+  <button class="tab-btn" onclick="showVersion('v2')">V2 — Nomeia o Elefante</button>
+  <button class="tab-btn" onclick="showVersion('v3')">V3 — Ancora no Grupo</button>
+</div>
+
+<!-- ═══════════════════════════════ VERSÃO 1 ═══════════════════════════════ -->
+<div id="v1" class="version-panel active">
+
+  <div class="phase-header">Fase 1 · Abertura</div>
+
+  <div class="msg-card">
+    <div class="msg-label">Mensagem 1 — Primeiro contato</div>
+    <div class="msg-text" id="v1-m1">Oi [Nome], tudo bem?
+
+Vi que a gente tá no mesmo grupo de emagrecimento e resolvi te chamar aqui.
+
+Me chamo Guilherme. Tô fazendo uma pesquisa rápida com mulheres do grupo pra entender o que mais trava o emagrecimento na vida real — não na teoria, no dia a dia mesmo.
+
+São 4 perguntas, leva 2 minutos. E como forma de agradecimento, te mando um plano de ação personalizado e gratuito pro seu caso específico.
+
+Topa?</div>
+    <button class="copy-btn" onclick="copiar('v1-m1', this)">
+      <svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+      Copiar para WPP
+    </button>
+  </div>
+
+  <div class="msg-card">
+    <div class="msg-label">Follow-up · 24h sem resposta</div>
+    <div class="msg-text" id="v1-fu1">Oi [Nome], só passando aqui. O plano que eu monto é personalizado com base nas suas respostas — não é aquele PDF genérico que todo mundo manda igual. Mas só faço enquanto ainda tenho tempo disponível. Qualquer coisa é só falar.</div>
+    <button class="copy-btn" onclick="copiar('v1-fu1', this)">
+      <svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+      Copiar para WPP
+    </button>
+  </div>
+
+  <div class="phase-header">Fase 2 · Pesquisa</div>
+
+  <div class="msg-card">
+    <div class="msg-label">Mensagem 2 · Após ela aceitar</div>
+    <div class="msg-text" id="v1-m2">Ótimo! Pode responder com calma:
+
+1. Há quanto tempo você tenta emagrecer de verdade — não quando pensou nisso, mas quando realmente se esforçou, tentou de verdade?
+
+2. O que você já tentou que não funcionou? Dieta, shake, academia, remédio, jejum... tudo que você tentou e não ficou.
+
+3. O que o peso te impede de viver hoje? Pode ser algo pequeno do dia a dia — evitar espelho, não entrar numa foto, não comprar roupa — ou algo maior que você evita nem pensar muito.
+
+4. Se você emagrecesse de vez nos próximos 20 dias, o que você faria diferente? O que voltaria a fazer que parou?</div>
+    <button class="copy-btn" onclick="copiar('v1-m2', this)">
+      <svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+      Copiar para WPP
+    </button>
+  </div>
+
+  <div class="msg-card">
+    <div class="msg-label">Mensagem 3 · Após as respostas</div>
+    <div class="msg-text" id="v1-m3">Mais uma coisa rápida pra eu personalizar bem o seu plano — quanto você pesa hoje e quanto quer chegar?</div>
+    <button class="copy-btn" onclick="copiar('v1-m3', this)">
+      <svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+      Copiar para WPP
+    </button>
+  </div>
+
+  <div class="phase-header">Fase 3 · Over-Delivery</div>
+
+  <div class="msg-card">
+    <div class="msg-label">Mensagem 4 · Adapte com as palavras exatas dela</div>
+    <div class="msg-text" id="v1-m4">[Nome], analisei com atenção tudo que você me contou.
+
+[VALIDAÇÃO — devolva o que ela disse com as palavras dela]
+Ex: "Então você já tentou [o que ela citou], ficou assim por [tempo que ela disse], e voltou ao mesmo lugar. Isso cansa de um jeito que vai além do físico."
+
+O que eu percebo em quase todos os casos que pesquisei é sempre o mesmo padrão: tenta, perde um pouco, escorrega, abandona, começa de novo. Cada volta deixa menos energia e mais certeza de que o problema é você. Não é. O problema foi o método — que nunca foi feito pra vida real que você tem.
+
+Você quer ir de [peso atual] pra [peso desejado]. O desafio que eu encontrei entrega de 5 a 10kg em 20 dias — você já teria [X]kg do caminho feito só na primeira etapa.
+
+Com base no que você me contou, aqui está o plano de ação pra sua primeira semana:
+
+[ENTREGA O PLANO AQUI]
+
+Aplica isso essa semana. Mas deixa eu te falar uma coisa sobre o que vem depois...</div>
+    <button class="copy-btn" onclick="copiar('v1-m4', this)">
+      <svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+      Copiar para WPP
+    </button>
+  </div>
+
+  <div class="phase-header">Fase 4 · Áudio Emocional</div>
+
+  <div class="msg-card">
+    <div class="msg-label">Mensagem 5 · 10 min após o over-delivery · Roteiro 60-90s · Tom calmo</div>
+    <div class="audio-box" id="v1-m5">[Nome], manda ouvir esse áudio quando tiver um minutinho sozinha.
+
+Depois de tudo que você me contou — [obstáculo que ela disse] — uma coisa ficou muito clara: você não fracassou. Os métodos fracassaram com você. É diferente.
+
+Você me disse que se emagrecesse, você [sonho que ela descreveu na pergunta 4]. Isso ficou comigo.
+
+O plano que eu te mandei é o começo. Mas o que muda de verdade é a consistência dos 20 dias seguintes — com tudo estruturado, passo a passo, sem você ter que descobrir sozinha o que fazer cada dia.
+
+Existe um aplicativo chamado Desafio Secar em 20 Dias que faz exatamente isso. Mais de 70 mil mulheres já usaram.
+
+Quer que eu te explique como funciona?</div>
+    <button class="copy-btn" onclick="copiar('v1-m5', this)">
+      <svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+      Copiar roteiro do áudio
+    </button>
+  </div>
+
+  <div class="phase-header">Fase 5 · Oferta</div>
+
+  <div class="msg-card">
+    <div class="msg-label">Mensagem 6 · Após interesse demonstrado</div>
+    <div class="msg-text" id="v1-m6">[Nome], você me disse que se chegasse no corpo que quer, você [sonho que ela descreveu].
+
+O Desafio Secar em 20 Dias é o caminho mais direto até lá:
+
+▪ 20 dias estruturados passo a passo — de 5 a 10kg
+▪ +500 receitas de 15 minutos com o que você já tem em casa
+▪ +30 treinos em vídeo — 20 minutos sem sair de casa, sem equipamento
+▪ IA nutricionista integrada e jejum intermitente guiado
+▪ Comunidade de mulheres no mesmo processo
+
+Uma nutricionista cobra R$200 pra montar um cardápio. Um personal cobra R$150 por sessão de treino. Aqui está tudo isso, estruturado por 20 dias completos.
+
+Investimento: R$97 — pagamento único, sem mensalidade, seu para sempre.
+
+E vou te falar uma coisa: se em 7 dias você não sentir que valeu, me manda mensagem aqui e eu mesmo te ajudo a pedir o reembolso. Porque eu sei o que esse método faz. A garantia existe porque o produto entrega — não porque tem risco.
+
+[SEU LINK DE AFILIADO]
+
+Quer começar?</div>
+    <button class="copy-btn" onclick="copiar('v1-m6', this)">
+      <svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+      Copiar para WPP
+    </button>
+  </div>
+
+  <div class="phase-header">Fase 6 · Respostas às Objeções</div>
+
+  <div class="objection-block msg-card">
+    <div class="objection-title">"Tá caro"</div>
+    <div class="msg-text" id="v1-obj1">Pagamento único, sem mensalidade. Seu para sempre. E com 7 dias de garantia — se não funcionar, eu mesmo te ajudo a reaver tudo. Você não tá gastando, tá testando com rede de segurança.</div>
+    <button class="copy-btn" onclick="copiar('v1-obj1', this)">
+      <svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+      Copiar
+    </button>
+  </div>
+
+  <div class="objection-block msg-card">
+    <div class="objection-title">"Já tentei tanta coisa, não acredito mais"</div>
+    <div class="msg-text" id="v1-obj2">Faz todo sentido. Você tentou [o que ela listou] e não funcionou — porque esses métodos não foram feitos pra vida que você tem. Esse foi. E a garantia existe exatamente pra você não precisar confiar na minha palavra. Você testa e decide.</div>
+    <button class="copy-btn" onclick="copiar('v1-obj2', this)">
+      <svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+      Copiar
+    </button>
+  </div>
+
+  <div class="objection-block msg-card">
+    <div class="objection-title">"Não tenho tempo"</div>
+    <div class="msg-text" id="v1-obj3">Foi feito pra quem não tem. Receitas de 15 minutos. Treinos de 20 minutos em casa. Você abre o app, vê o que fazer, faz, fecha. Sem planejamento, sem lista de compras específica, sem horário fixo.</div>
+    <button class="copy-btn" onclick="copiar('v1-obj3', this)">
+      <svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+      Copiar
+    </button>
+  </div>
+
+  <div class="objection-block msg-card">
+    <div class="objection-title">"Vou pensar"</div>
+    <div class="msg-text" id="v1-obj4">Claro, sem pressão. Só lembrando — com 7 dias de garantia você não tá apostando nada. Testa durante uma semana, e se não gostar eu mesmo te ajudo a pedir o reembolso. O risco é zero.</div>
+    <button class="copy-btn" onclick="copiar('v1-obj4', this)">
+      <svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+      Copiar
+    </button>
+  </div>
+
+  <div class="objection-block msg-card">
+    <div class="objection-title">"Parece golpe / não conheço"</div>
+    <div class="msg-text" id="v1-obj5">Entendo a desconfiança — você já investiu em coisa que não funcionou antes. Por isso tem garantia incondicional. Posso te mandar prints de resultados de mulheres reais que usaram, se quiser ver antes de decidir.</div>
+    <button class="copy-btn" onclick="copiar('v1-obj5', this)">
+      <svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+      Copiar
+    </button>
+  </div>
+
+</div>
+
+<!-- ═══════════════════════════════ VERSÃO 2 ═══════════════════════════════ -->
+<div id="v2" class="version-panel">
+
+  <div class="phase-header">Fase 1 · Abertura</div>
+
+  <div class="msg-card">
+    <div class="msg-label">Mensagem 1 — Primeiro contato</div>
+    <div class="msg-text" id="v2-m1">Oi [Nome], tudo bem?
+
+Eu sei que é meio inusitado receber mensagem de um homem falando sobre emagrecimento. Mas deixa eu te explicar.
+
+Me chamo Guilherme. Tô no mesmo grupo que você e tô fazendo uma pesquisa sobre o que realmente trava as mulheres na hora de emagrecer — não o que os métodos dizem, o que acontece de verdade no dia a dia.
+
+São 4 perguntas, leva 2 minutos. E como forma de agradecimento, te mando um plano de ação personalizado pro seu caso — de graça.
+
+Topa?</div>
+    <button class="copy-btn" onclick="copiar('v2-m1', this)">
+      <svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+      Copiar para WPP
+    </button>
+  </div>
+
+  <div class="msg-card">
+    <div class="msg-label">Follow-up · 24h sem resposta</div>
+    <div class="msg-text" id="v2-fu1">[Nome], sem pressão. Só queria deixar claro que o plano que eu monto é personalizado com base nas suas respostas — não é aquele PDF genérico que todo mundo manda igual. Se quiser, estou aqui.</div>
+    <button class="copy-btn" onclick="copiar('v2-fu1', this)">
+      <svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+      Copiar para WPP
+    </button>
+  </div>
+
+  <div class="phase-header">Fase 2 · Pesquisa</div>
+
+  <div class="msg-card">
+    <div class="msg-label">Mensagem 2 · Após ela aceitar</div>
+    <div class="msg-text" id="v2-m2">Ótimo! Pode responder com calma:
+
+1. Há quanto tempo você tenta emagrecer de verdade — não quando pensou nisso, mas quando realmente se esforçou, tentou de verdade?
+
+2. O que você já tentou que não funcionou? Dieta, shake, academia, remédio, jejum... tudo que você tentou e não ficou.
+
+3. O que o peso te impede de viver hoje? Pode ser algo pequeno do dia a dia — evitar espelho, não entrar numa foto, não comprar roupa — ou algo maior que você evita nem pensar muito.
+
+4. Se você emagrecesse de vez nos próximos 20 dias, o que você faria diferente? O que voltaria a fazer que parou?</div>
+    <button class="copy-btn" onclick="copiar('v2-m2', this)">
+      <svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+      Copiar para WPP
+    </button>
+  </div>
+
+  <div class="msg-card">
+    <div class="msg-label">Mensagem 3 · Após as respostas</div>
+    <div class="msg-text" id="v2-m3">Mais uma coisa rápida pra eu personalizar bem o seu plano — quanto você pesa hoje e quanto quer chegar?</div>
+    <button class="copy-btn" onclick="copiar('v2-m3', this)">
+      <svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+      Copiar para WPP
+    </button>
+  </div>
+
+  <div class="phase-header">Fase 3 · Over-Delivery</div>
+
+  <div class="msg-card">
+    <div class="msg-label">Mensagem 4 · Adapte com as palavras exatas dela</div>
+    <div class="msg-text" id="v2-m4">[Nome], analisei com atenção tudo que você me contou.
+
+[VALIDAÇÃO — devolva o que ela disse com as palavras dela]
+Ex: "Então você já tentou [o que ela citou], ficou assim por [tempo que ela disse], e voltou ao mesmo lugar. Isso cansa de um jeito que vai além do físico."
+
+O que eu percebo em quase todos os casos que pesquisei é sempre o mesmo padrão: tenta, perde um pouco, escorrega, abandona, começa de novo. Cada volta deixa menos energia e mais certeza de que o problema é você. Não é. O problema foi o método — que nunca foi feito pra vida real que você tem.
+
+Você quer ir de [peso atual] pra [peso desejado]. O desafio que eu encontrei entrega de 5 a 10kg em 20 dias — você já teria [X]kg do caminho feito só na primeira etapa.
+
+Com base no que você me contou, aqui está o plano de ação pra sua primeira semana:
+
+[ENTREGA O PLANO AQUI]
+
+Esse plano funciona — e você já vai sentir diferença essa semana se aplicar. Mas vou ser honesto contigo: uma semana não quebra um ciclo que se repete há anos. O que realmente quebra são os 20 dias seguintes — com estrutura, passo a passo, sem você ter que descobrir sozinha o que fazer cada dia.
+
+Enquanto eu pesquisava pra montar esse plano, me deparei com algo que resolve exatamente isso. Posso te mostrar?</div>
+    <button class="copy-btn" onclick="copiar('v2-m4', this)">
+      <svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+      Copiar para WPP
+    </button>
+  </div>
+
+  <div class="phase-header">Fase 4 · Áudio Emocional</div>
+
+  <div class="msg-card">
+    <div class="msg-label">Mensagem 5 · 10 min após o over-delivery · Roteiro 60-90s · Tom calmo</div>
+    <div class="audio-box" id="v2-m5">[Nome], manda ouvir esse áudio quando tiver um minutinho sozinha.
+
+Depois de tudo que você me contou — [obstáculo que ela disse] — uma coisa ficou muito clara: você não fracassou. Os métodos fracassaram com você. É diferente.
+
+Você me disse que se emagrecesse, você [sonho que ela descreveu na pergunta 4]. Isso ficou comigo.
+
+O plano que eu te mandei é o começo. Mas o que muda de verdade é a consistência dos 20 dias seguintes — com tudo estruturado, passo a passo, sem você ter que descobrir sozinha o que fazer cada dia.
+
+Existe um aplicativo chamado Desafio Secar em 20 Dias que faz exatamente isso. Mais de 70 mil mulheres já usaram.
+
+Quer que eu te explique como funciona?</div>
+    <button class="copy-btn" onclick="copiar('v2-m5', this)">
+      <svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+      Copiar roteiro do áudio
+    </button>
+  </div>
+
+  <div class="phase-header">Fase 5 · Oferta</div>
+
+  <div class="msg-card">
+    <div class="msg-label">Mensagem 6 · Após interesse demonstrado</div>
+    <div class="msg-text" id="v2-m6">[Nome], você me disse que se chegasse no corpo que quer, você [sonho que ela descreveu].
+
+O Desafio Secar em 20 Dias é o caminho mais direto até lá:
+
+▪ 20 dias estruturados passo a passo — de 5 a 10kg
+▪ +500 receitas de 15 minutos com o que você já tem em casa
+▪ +30 treinos em vídeo — 20 minutos sem sair de casa, sem equipamento
+▪ IA nutricionista integrada e jejum intermitente guiado
+▪ Comunidade de mulheres no mesmo processo
+
+Uma nutricionista cobra R$200 pra montar um cardápio. Um personal cobra R$150 por sessão de treino. Aqui está tudo isso, estruturado por 20 dias completos.
+
+Investimento: R$97 — pagamento único, sem mensalidade, seu para sempre.
+
+E vou te falar uma coisa: se em 7 dias você não sentir que valeu, me manda mensagem aqui e eu mesmo te ajudo a pedir o reembolso. Porque eu sei o que esse método faz. A garantia existe porque o produto entrega — não porque tem risco.
+
+[SEU LINK DE AFILIADO]
+
+Quer começar?</div>
+    <button class="copy-btn" onclick="copiar('v2-m6', this)">
+      <svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+      Copiar para WPP
+    </button>
+  </div>
+
+  <div class="phase-header">Fase 6 · Respostas às Objeções</div>
+
+  <div class="objection-block msg-card">
+    <div class="objection-title">"Tá caro"</div>
+    <div class="msg-text" id="v2-obj1">Pagamento único, sem mensalidade. Seu para sempre. E com 7 dias de garantia — se não funcionar, eu mesmo te ajudo a reaver tudo. Você não tá gastando, tá testando com rede de segurança.</div>
+    <button class="copy-btn" onclick="copiar('v2-obj1', this)">
+      <svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+      Copiar
+    </button>
+  </div>
+
+  <div class="objection-block msg-card">
+    <div class="objection-title">"Já tentei tanta coisa, não acredito mais"</div>
+    <div class="msg-text" id="v2-obj2">Faz todo sentido. Você tentou [o que ela listou] e não funcionou — porque esses métodos não foram feitos pra vida que você tem. Esse foi. E a garantia existe exatamente pra você não precisar confiar na minha palavra. Você testa e decide.</div>
+    <button class="copy-btn" onclick="copiar('v2-obj2', this)">
+      <svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+      Copiar
+    </button>
+  </div>
+
+  <div class="objection-block msg-card">
+    <div class="objection-title">"Não tenho tempo"</div>
+    <div class="msg-text" id="v2-obj3">Foi feito pra quem não tem. Receitas de 15 minutos. Treinos de 20 minutos em casa. Você abre o app, vê o que fazer, faz, fecha. Sem planejamento, sem lista de compras específica, sem horário fixo.</div>
+    <button class="copy-btn" onclick="copiar('v2-obj3', this)">
+      <svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+      Copiar
+    </button>
+  </div>
+
+  <div class="objection-block msg-card">
+    <div class="objection-title">"Vou pensar"</div>
+    <div class="msg-text" id="v2-obj4">Claro, sem pressão. Só lembrando — com 7 dias de garantia você não tá apostando nada. Testa durante uma semana, e se não gostar eu mesmo te ajudo a pedir o reembolso. O risco é zero.</div>
+    <button class="copy-btn" onclick="copiar('v2-obj4', this)">
+      <svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+      Copiar
+    </button>
+  </div>
+
+  <div class="objection-block msg-card">
+    <div class="objection-title">"Parece golpe / não conheço"</div>
+    <div class="msg-text" id="v2-obj5">Entendo a desconfiança — você já investiu em coisa que não funcionou antes. Por isso tem garantia incondicional. Posso te mandar prints de resultados de mulheres reais que usaram, se quiser ver antes de decidir.</div>
+    <button class="copy-btn" onclick="copiar('v2-obj5', this)">
+      <svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+      Copiar
+    </button>
+  </div>
+
+</div>
+
+<!-- ═══════════════════════════════ VERSÃO 3 ═══════════════════════════════ -->
+<div id="v3" class="version-panel">
+
+  <div class="phase-header">Fase 1 · Abertura</div>
+
+  <div class="msg-card">
+    <div class="msg-label">Mensagem 1 — Primeiro contato</div>
+    <div class="msg-text" id="v3-m1">Oi [Nome], tudo bem?
+
+Tô no mesmo grupo de emagrecimento que você e uma coisa que aparece toda semana lá me fez pensar.
+
+Todo dia tem alguém perguntando o que fazer, o que funciona, por onde começar — e as respostas são sempre as mesmas e nunca resolvem de verdade.
+
+Resolvi fazer diferente. Tô coletando os casos reais das mulheres do grupo pra entender o que de fato trava, e em troca to montando um plano de ação personalizado pra cada uma que participar.
+
+São 4 perguntas, 2 minutos. Topa?</div>
+    <button class="copy-btn" onclick="copiar('v3-m1', this)">
+      <svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+      Copiar para WPP
+    </button>
+  </div>
+
+  <div class="msg-card">
+    <div class="msg-label">Follow-up · 24h sem resposta</div>
+    <div class="msg-text" id="v3-fu1">[Nome], ainda tenho espaço pra incluir você. O plano que eu monto é baseado exatamente no que você me contar — nada genérico. Se quiser aproveitar, é só falar.</div>
+    <button class="copy-btn" onclick="copiar('v3-fu1', this)">
+      <svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+      Copiar para WPP
+    </button>
+  </div>
+
+  <div class="phase-header">Fase 2 · Pesquisa</div>
+
+  <div class="msg-card">
+    <div class="msg-label">Mensagem 2 · Após ela aceitar</div>
+    <div class="msg-text" id="v3-m2">Ótimo! Pode responder com calma:
+
+1. Há quanto tempo você tenta emagrecer de verdade — não quando pensou nisso, mas quando realmente se esforçou, tentou de verdade?
+
+2. O que você já tentou que não funcionou? Dieta, shake, academia, remédio, jejum... tudo que você tentou e não ficou.
+
+3. O que o peso te impede de viver hoje? Pode ser algo pequeno do dia a dia — evitar espelho, não entrar numa foto, não comprar roupa — ou algo maior que você evita nem pensar muito.
+
+4. Se você emagrecesse de vez nos próximos 20 dias, o que você faria diferente? O que voltaria a fazer que parou?</div>
+    <button class="copy-btn" onclick="copiar('v3-m2', this)">
+      <svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+      Copiar para WPP
+    </button>
+  </div>
+
+  <div class="msg-card">
+    <div class="msg-label">Mensagem 3 · Após as respostas</div>
+    <div class="msg-text" id="v3-m3">Mais uma coisa rápida pra eu personalizar bem o seu plano — quanto você pesa hoje e quanto quer chegar?</div>
+    <button class="copy-btn" onclick="copiar('v3-m3', this)">
+      <svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+      Copiar para WPP
+    </button>
+  </div>
+
+  <div class="phase-header">Fase 3 · Over-Delivery</div>
+
+  <div class="msg-card">
+    <div class="msg-label">Mensagem 4 · Adapte com as palavras exatas dela</div>
+    <div class="msg-text" id="v3-m4">[Nome], analisei com atenção tudo que você me contou.
+
+[VALIDAÇÃO — devolva o que ela disse com as palavras dela]
+Ex: "Então você já tentou [o que ela citou], ficou assim por [tempo que ela disse], e voltou ao mesmo lugar. Isso cansa de um jeito que vai além do físico."
+
+O que eu percebo em quase todos os casos que pesquisei é sempre o mesmo padrão: tenta, perde um pouco, escorrega, abandona, começa de novo. Cada volta deixa menos energia e mais certeza de que o problema é você.
+
+Mas o problema nunca foi você. Foi que os métodos que você usou não foram feitos pra vida que você tem — eles exigem uma rotina ideal que não existe.
+
+E sabe o que é mais pesado nisso? Cada tentativa que não funcionou virou uma prova contra você mesma. Você começa o próximo método já esperando falhar. Isso sabota antes de ter chance.
+
+Você quer ir de [peso atual] pra [peso desejado]. O desafio que eu encontrei entrega de 5 a 10kg em 20 dias — você já teria [X]kg do caminho feito só na primeira etapa.
+
+Com base no que você me contou, aqui está o plano de ação pra sua primeira semana:
+
+[ENTREGA O PLANO AQUI]
+
+Aplica isso essa semana. Mas deixa eu te falar uma coisa sobre o que vem depois...</div>
+    <button class="copy-btn" onclick="copiar('v3-m4', this)">
+      <svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+      Copiar para WPP
+    </button>
+  </div>
+
+  <div class="phase-header">Fase 4 · Áudio Emocional</div>
+
+  <div class="msg-card">
+    <div class="msg-label">Mensagem 5 · 10 min após o over-delivery · Roteiro 60-90s · Tom calmo</div>
+    <div class="audio-box" id="v3-m5">[Nome], manda ouvir esse áudio quando tiver um minutinho sozinha.
+
+Depois de tudo que você me contou — [obstáculo que ela disse] — uma coisa ficou muito clara: você não fracassou. Os métodos fracassaram com você. É diferente.
+
+Você me disse que se emagrecesse, você [sonho que ela descreveu na pergunta 4]. Isso ficou comigo.
+
+O plano que eu te mandei é o começo. Mas o que muda de verdade é a consistência dos 20 dias seguintes — com tudo estruturado, passo a passo, sem você ter que descobrir sozinha o que fazer cada dia.
+
+Existe um aplicativo chamado Desafio Secar em 20 Dias que faz exatamente isso. Mais de 70 mil mulheres já usaram.
+
+Quer que eu te explique como funciona?</div>
+    <button class="copy-btn" onclick="copiar('v3-m5', this)">
+      <svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+      Copiar roteiro do áudio
+    </button>
+  </div>
+
+  <div class="phase-header">Fase 5 · Oferta</div>
+
+  <div class="msg-card">
+    <div class="msg-label">Mensagem 6 · Após interesse demonstrado</div>
+    <div class="msg-text" id="v3-m6">[Nome], você me disse que se chegasse no corpo que quer, você [sonho que ela descreveu].
+
+O Desafio Secar em 20 Dias é o caminho mais direto até lá:
+
+▪ 20 dias estruturados passo a passo — de 5 a 10kg
+▪ +500 receitas de 15 minutos com o que você já tem em casa
+▪ +30 treinos em vídeo — 20 minutos sem sair de casa, sem equipamento
+▪ IA nutricionista integrada e jejum intermitente guiado
+▪ Comunidade de mulheres no mesmo processo
+
+Uma nutricionista cobra R$200 pra montar um cardápio. Um personal cobra R$150 por sessão de treino. Aqui está tudo isso, estruturado por 20 dias completos.
+
+Investimento: R$97 — pagamento único, sem mensalidade, seu para sempre.
+
+E vou te falar uma coisa: se em 7 dias você não sentir que valeu, me manda mensagem aqui e eu mesmo te ajudo a pedir o reembolso. Porque eu sei o que esse método faz. A garantia existe porque o produto entrega — não porque tem risco.
+
+[SEU LINK DE AFILIADO]
+
+Quer começar?</div>
+    <button class="copy-btn" onclick="copiar('v3-m6', this)">
+      <svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+      Copiar para WPP
+    </button>
+  </div>
+
+  <div class="phase-header">Fase 6 · Respostas às Objeções</div>
+
+  <div class="objection-block msg-card">
+    <div class="objection-title">"Tá caro"</div>
+    <div class="msg-text" id="v3-obj1">Pagamento único, sem mensalidade. Seu para sempre. E com 7 dias de garantia — se não funcionar, eu mesmo te ajudo a reaver tudo. Você não tá gastando, tá testando com rede de segurança.</div>
+    <button class="copy-btn" onclick="copiar('v3-obj1', this)">
+      <svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+      Copiar
+    </button>
+  </div>
+
+  <div class="objection-block msg-card">
+    <div class="objection-title">"Já tentei tanta coisa, não acredito mais"</div>
+    <div class="msg-text" id="v3-obj2">Faz todo sentido. Você tentou [o que ela listou] e não funcionou — porque esses métodos não foram feitos pra vida que você tem. Esse foi. E a garantia existe exatamente pra você não precisar confiar na minha palavra. Você testa e decide.</div>
+    <button class="copy-btn" onclick="copiar('v3-obj2', this)">
+      <svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+      Copiar
+    </button>
+  </div>
+
+  <div class="objection-block msg-card">
+    <div class="objection-title">"Não tenho tempo"</div>
+    <div class="msg-text" id="v3-obj3">Foi feito pra quem não tem. Receitas de 15 minutos. Treinos de 20 minutos em casa. Você abre o app, vê o que fazer, faz, fecha. Sem planejamento, sem lista de compras específica, sem horário fixo.</div>
+    <button class="copy-btn" onclick="copiar('v3-obj3', this)">
+      <svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+      Copiar
+    </button>
+  </div>
+
+  <div class="objection-block msg-card">
+    <div class="objection-title">"Vou pensar"</div>
+    <div class="msg-text" id="v3-obj4">Claro, sem pressão. Só lembrando — com 7 dias de garantia você não tá apostando nada. Testa durante uma semana, e se não gostar eu mesmo te ajudo a pedir o reembolso. O risco é zero.</div>
+    <button class="copy-btn" onclick="copiar('v3-obj4', this)">
+      <svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+      Copiar
+    </button>
+  </div>
+
+  <div class="objection-block msg-card">
+    <div class="objection-title">"Parece golpe / não conheço"</div>
+    <div class="msg-text" id="v3-obj5">Entendo a desconfiança — você já investiu em coisa que não funcionou antes. Por isso tem garantia incondicional. Posso te mandar prints de resultados de mulheres reais que usaram, se quiser ver antes de decidir.</div>
+    <button class="copy-btn" onclick="copiar('v3-obj5', this)">
+      <svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+      Copiar
+    </button>
+  </div>
+
+</div>
+
+<!-- ═══════════════════ INSTRUÇÕES ═══════════════════ -->
+<div class="instructions-section">
+  <h3>Instruções Gerais de Execução</h3>
+  <table class="instructions-table">
+    <tr><td>Personalização</td><td>Use as palavras exatas que ela usou nas respostas — nunca soe colado</td></tr>
+    <tr><td>Peso atual/desejado</td><td>Use os números dela na oferta — "você quer perder Xkg, o desafio entrega isso em 20 dias"</td></tr>
+    <tr><td>Prova social</td><td>Só mande após interesse demonstrado, nunca na abertura</td></tr>
+    <tr><td>Áudio</td><td>Grave em ambiente quieto, tom de conversa — não de apresentação</td></tr>
+    <tr><td>Follow-up</td><td>Só um, 24h depois. Mais do que isso vira pressão</td></tr>
+    <tr><td>Objeções</td><td>Nunca discuta — valide e redirecione</td></tr>
+    <tr><td>Qual versão testar</td><td><b>V1</b> — mais racional/cética · <b>V2</b> — desconfia de abordagem indireta · <b>V3</b> — mais emocional. Teste as 3 em paralelo com 30 abordagens cada.</td></tr>
+  </table>
+</div>
+
+<script>
+  function showVersion(v) {
+    document.querySelectorAll('.version-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(v).classList.add('active');
+    event.target.classList.add('active');
+  }
+
+  function copiar(id, btn) {
+    const texto = document.getElementById(id).innerText;
+    navigator.clipboard.writeText(texto).then(() => {
+      const original = btn.innerHTML;
+      btn.classList.add('copied');
+      btn.innerHTML = `<svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:white"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg> Copiado!`;
+      setTimeout(() => {
+        btn.classList.remove('copied');
+        btn.innerHTML = original;
+      }, 2000);
+    });
+  }
+</script>
+
+</body>
+</html>
